@@ -6,7 +6,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, ArrowDown } from 'lucide-react';
 import { HERO_MEDIA } from '../../data/collections';
 import { MagneticWrapper } from '../../components/ui/MagneticWrapper';
-import { loadCachedVideoBlobUrl } from '../../utils/videoPreloadCache';
+import {
+  getCachedVideoBlobUrlSync,
+  loadCachedVideoBlobUrl,
+} from '../../utils/videoPreloadCache';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,27 +25,33 @@ export function HeroSection() {
   const maxDurationRef = useRef(HERO_MAX_SECONDS);
   const rafRef = useRef(null);
 
-  const [videoSrc, setVideoSrc] = useState(null);
-  const [videoReady, setVideoReady] = useState(false);
-  const [hasScrolled, setHasScrolled] = useState(false);
-
-  // Carga inmediata en RAM del video liviano adaptado a móvil/escritorio
-  useEffect(() => {
-    let active = true;
-    const isCompactViewport =
-      typeof window !== 'undefined' && window.innerWidth < 768;
-    const preferredUrl = isCompactViewport
+  const getPreferredHeroUrl = () =>
+    typeof window !== 'undefined' && window.innerWidth < 768
       ? HERO_MEDIA.heroMobileVideoUrl
       : HERO_MEDIA.heroVideoUrl;
 
-    loadCachedVideoBlobUrl(preferredUrl).then((resolvedSrc) => {
-      if (active) setVideoSrc(resolvedSrc);
-    });
+  const [videoSrc, setVideoSrc] = useState(() => {
+    const preferred = getPreferredHeroUrl();
+    return getCachedVideoBlobUrlSync(preferred) || preferred;
+  });
+  const [hasScrolled, setHasScrolled] = useState(false);
+
+  // Carga en RAM del video liviano adaptado a móvil/escritorio
+  useEffect(() => {
+    let active = true;
+    if (!videoSrc.startsWith('blob:')) {
+      const preferredUrl = getPreferredHeroUrl();
+      loadCachedVideoBlobUrl(preferredUrl).then((resolvedSrc) => {
+        if (active && resolvedSrc.startsWith('blob:')) {
+          setVideoSrc(resolvedSrc);
+        }
+      });
+    }
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [videoSrc]);
 
   // Vincular GSAP ScrollTrigger una sola vez sin recrearlo cuando el Blob termine de cargar
   useEffect(() => {
@@ -113,13 +122,12 @@ export function HeroSection() {
 
     const handleFrameReady = () => {
       syncDuration();
-      setVideoReady(true);
     };
 
-    if (video.readyState >= 2) {
-      handleFrameReady();
-    } else if (video.readyState >= 1) {
+    if (video.readyState >= 1) {
       syncDuration();
+    } else {
+      video.load();
     }
 
     video.addEventListener('loadedmetadata', syncDuration);
@@ -129,7 +137,7 @@ export function HeroSection() {
 
     const renderLoop = () => {
       const limit = maxDurationRef.current;
-      if (limit > 0 && video.readyState >= 2) {
+      if (limit > 0 && video.readyState >= 1) {
         const diff = targetTimeRef.current - currentTimeRef.current;
         if (Math.abs(diff) > 0.006) {
           currentTimeRef.current += diff * 0.22;
@@ -174,17 +182,15 @@ export function HeroSection() {
           className="absolute inset-0 h-full w-full object-cover object-left md:object-center select-none pointer-events-none"
         />
 
-        {/* Video de ensamblaje optimizado en RAM, controlado por scroll hasta el segundo 6 */}
+        {/* Video de ensamblaje optimizado, siempre visible desde el primer render */}
         <video
           ref={videoRef}
-          src={videoSrc || undefined}
+          src={videoSrc}
           poster={HERO_MEDIA.heroPosterUrl}
           muted
           playsInline
           preload="auto"
-          className={`absolute inset-0 h-full w-full object-cover object-left md:object-center will-change-transform transition-opacity duration-300 ${
-            videoReady ? 'opacity-100' : 'opacity-0'
-          }`}
+          className="absolute inset-0 h-full w-full object-cover object-left md:object-center will-change-transform"
         />
 
         {/* Sombreado editorial sutil hacia la derecha */}

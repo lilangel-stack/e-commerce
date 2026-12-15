@@ -5,6 +5,10 @@
 const blobUrlCache = new Map();
 const inflightRequests = new Map();
 
+export function getCachedVideoBlobUrlSync(url) {
+  return blobUrlCache.get(url) || null;
+}
+
 export function loadCachedVideoBlobUrl(url) {
   if (blobUrlCache.has(url)) {
     return Promise.resolve(blobUrlCache.get(url));
@@ -27,7 +31,6 @@ export function loadCachedVideoBlobUrl(url) {
     })
     .catch(() => {
       inflightRequests.delete(url);
-      // Graceful fallback to direct URL streaming if fetch fails
       return url;
     });
 

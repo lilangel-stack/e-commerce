@@ -2,7 +2,10 @@ import { useRef, useEffect, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HERO_MEDIA } from '../../data/collections';
-import { loadCachedVideoBlobUrl } from '../../utils/videoPreloadCache';
+import {
+  getCachedVideoBlobUrlSync,
+  loadCachedVideoBlobUrl,
+} from '../../utils/videoPreloadCache';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -38,75 +41,32 @@ export function ScrollVideoStory() {
   const durationRef = useRef(0);
   const rafRef = useRef(null);
 
-  const [videoSrc, setVideoSrc] = useState(null);
-  const [videoReady, setVideoReady] = useState(false);
+  // Inicia siempre con el Blob en caché si existe o directamente con la URL MP4 (nunca undefined)
+  const [videoSrc, setVideoSrc] = useState(
+    () => getCachedVideoBlobUrlSync(HERO_MEDIA.filmVideoUrl) || HERO_MEDIA.filmVideoUrl
+  );
   const [activeBeat, setActiveBeat] = useState(0);
   const [hasScrolled, setHasScrolled] = useState(false);
 
+  // Precarga en RAM para scrubbing ultra fluido en memoria
   useEffect(() => {
     let active = true;
-    loadCachedVideoBlobUrl(HERO_MEDIA.filmVideoUrl).then((resolvedSrc) => {
-      if (active) setVideoSrc(resolvedSrc);
-    });
+    if (!videoSrc.startsWith('blob:')) {
+      loadCachedVideoBlobUrl(HERO_MEDIA.filmVideoUrl).then((resolvedSrc) => {
+        if (active && resolvedSrc.startsWith('blob:')) {
+          setVideoSrc(resolvedSrc);
+        }
+      });
+    }
     return () => {
       active = false;
     };
-  }, []);
+  }, [videoSrc]);
 
+  // GSAP ScrollTrigger independiente del estado del video
   useEffect(() => {
-    const video = videoRef.current;
     const track = trackRef.current;
-    if (!video || !track) return undefined;
-
-    video.muted = true;
-    video.pause();
-
-    const syncDuration = () => {
-      if (video.duration && !Number.isNaN(video.duration)) {
-        durationRef.current = video.duration;
-        try {
-          video.currentTime = Math.max(0.01, currentTimeRef.current);
-        } catch {
-          // Ignorar seek inicial antes de buffer listo
-        }
-      }
-    };
-
-    const handleFrameReady = () => {
-      syncDuration();
-      setVideoReady(true);
-    };
-
-    if (video.readyState >= 2) {
-      handleFrameReady();
-    } else if (video.readyState >= 1) {
-      syncDuration();
-    }
-
-    video.addEventListener('loadedmetadata', syncDuration);
-    video.addEventListener('loadeddata', handleFrameReady);
-    video.addEventListener('canplay', handleFrameReady);
-    video.addEventListener('durationchange', syncDuration);
-
-    const renderLoop = () => {
-      const duration = durationRef.current;
-      if (duration > 0 && video.readyState >= 2) {
-        const diff = targetTimeRef.current - currentTimeRef.current;
-        if (Math.abs(diff) > 0.006) {
-          currentTimeRef.current += diff * 0.2;
-          const clamped = Math.max(0.01, Math.min(duration - 0.04, currentTimeRef.current));
-          if (!video.seeking) {
-            try {
-              video.currentTime = clamped;
-            } catch {
-              // Ignorar seek transitorio durante buffering
-            }
-          }
-        }
-      }
-      rafRef.current = window.requestAnimationFrame(renderLoop);
-    };
-    rafRef.current = window.requestAnimationFrame(renderLoop);
+    if (!track) return undefined;
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
@@ -120,7 +80,7 @@ export function ScrollVideoStory() {
 
           const videoProgress = Math.min(1, p / 0.88);
           if (durationRef.current > 0) {
-            targetTimeRef.current = videoProgress * durationRef.current;
+            targetTimeRef.current = 0.01 + videoProgress * (durationRef.current - 0.05);
           }
 
           if (p < STORY_BEATS[0].range[1]) setActiveBeat(0);
@@ -131,8 +91,7 @@ export function ScrollVideoStory() {
           const exitProgress = Math.max(0, Math.min(1, (p - 0.78) / 0.22));
           if (videoRef.current) {
             gsap.set(videoRef.current, {
-              scale: 1 + exitProgress * 0.09,
-              opacity: 1 - exitProgress * 0.96,
+              scale: 1 + exitProgress * 0.08,
             });
           }
           if (stageContentRef.current) {
@@ -155,10 +114,67 @@ export function ScrollVideoStory() {
     return () => {
       clearTimeout(refreshTimer);
       ctx.revert();
+    };
+  }, []);
+
+  // Sincronización y seek fluido del <video>
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+
+    video.muted = true;
+    video.pause();
+
+    const syncDuration = () => {
+      if (video.duration && !Number.isNaN(video.duration)) {
+        durationRef.current = video.duration;
+        const desired = Math.max(
+          0.01,
+          Math.min(durationRef.current - 0.04, targetTimeRef.current)
+        );
+        currentTimeRef.current = desired;
+        try {
+          video.currentTime = desired;
+        } catch {
+          // Ignorar seek inicial antes de buffer listo
+        }
+      }
+    };
+
+    if (video.readyState >= 1) {
+      syncDuration();
+    } else {
+      video.load();
+    }
+
+    video.addEventListener('loadedmetadata', syncDuration);
+    video.addEventListener('loadeddata', syncDuration);
+    video.addEventListener('durationchange', syncDuration);
+
+    const renderLoop = () => {
+      const duration = durationRef.current;
+      if (duration > 0 && video.readyState >= 1) {
+        const diff = targetTimeRef.current - currentTimeRef.current;
+        if (Math.abs(diff) > 0.006) {
+          currentTimeRef.current += diff * 0.2;
+          const clamped = Math.max(0.01, Math.min(duration - 0.04, currentTimeRef.current));
+          if (!video.seeking) {
+            try {
+              video.currentTime = clamped;
+            } catch {
+              // Ignorar seek transitorio durante decodificación
+            }
+          }
+        }
+      }
+      rafRef.current = window.requestAnimationFrame(renderLoop);
+    };
+    rafRef.current = window.requestAnimationFrame(renderLoop);
+
+    return () => {
       if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
       video.removeEventListener('loadedmetadata', syncDuration);
-      video.removeEventListener('loadeddata', handleFrameReady);
-      video.removeEventListener('canplay', handleFrameReady);
+      video.removeEventListener('loadeddata', syncDuration);
       video.removeEventListener('durationchange', syncDuration);
     };
   }, [videoSrc]);
@@ -170,6 +186,7 @@ export function ScrollVideoStory() {
       className="relative h-[320dvh] w-full bg-[#08090B]"
     >
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#08090B]">
+        {/* Póster inmediato mientras decodifica el primer frame */}
         <img
           src={HERO_MEDIA.filmPosterUrl}
           alt=""
@@ -178,16 +195,15 @@ export function ScrollVideoStory() {
           className="absolute inset-0 h-full w-full object-cover object-center select-none pointer-events-none"
         />
 
+        {/* Video siempre visible y listo para scrubbing desde el primer render */}
         <video
           ref={videoRef}
-          src={videoSrc || undefined}
+          src={videoSrc}
           poster={HERO_MEDIA.filmPosterUrl}
           muted
           playsInline
           preload="auto"
-          className={`absolute inset-0 h-full w-full object-cover object-center will-change-transform transition-opacity duration-300 ${
-            videoReady ? 'opacity-100' : 'opacity-0'
-          }`}
+          className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
         />
 
         <div
