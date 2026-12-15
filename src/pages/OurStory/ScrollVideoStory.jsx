@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HERO_MEDIA } from '../../data/collections';
+import { loadCachedVideoBlobUrl } from '../../utils/videoPreloadCache';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -32,13 +33,25 @@ export function ScrollVideoStory() {
   const videoRef = useRef(null);
   const stageContentRef = useRef(null);
   const exitVeilRef = useRef(null);
-  const targetTimeRef = useRef(0);
-  const currentTimeRef = useRef(0);
+  const targetTimeRef = useRef(0.01);
+  const currentTimeRef = useRef(0.01);
   const durationRef = useRef(0);
   const rafRef = useRef(null);
 
+  const [videoSrc, setVideoSrc] = useState(null);
+  const [videoReady, setVideoReady] = useState(false);
   const [activeBeat, setActiveBeat] = useState(0);
   const [hasScrolled, setHasScrolled] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    loadCachedVideoBlobUrl(HERO_MEDIA.filmVideoUrl).then((resolvedSrc) => {
+      if (active) setVideoSrc(resolvedSrc);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -51,28 +64,36 @@ export function ScrollVideoStory() {
     const syncDuration = () => {
       if (video.duration && !Number.isNaN(video.duration)) {
         durationRef.current = video.duration;
-        if (video.currentTime === 0) {
-          try {
-            video.currentTime = 0.01;
-          } catch {
-            // Ignorar seek inicial antes de buffer listo
-          }
+        try {
+          video.currentTime = Math.max(0.01, currentTimeRef.current);
+        } catch {
+          // Ignorar seek inicial antes de buffer listo
         }
       }
     };
 
-    if (video.readyState >= 1) {
+    const handleFrameReady = () => {
+      syncDuration();
+      setVideoReady(true);
+    };
+
+    if (video.readyState >= 2) {
+      handleFrameReady();
+    } else if (video.readyState >= 1) {
       syncDuration();
     }
+
     video.addEventListener('loadedmetadata', syncDuration);
+    video.addEventListener('loadeddata', handleFrameReady);
+    video.addEventListener('canplay', handleFrameReady);
     video.addEventListener('durationchange', syncDuration);
 
     const renderLoop = () => {
       const duration = durationRef.current;
-      if (duration > 0 && video.readyState >= 1) {
+      if (duration > 0 && video.readyState >= 2) {
         const diff = targetTimeRef.current - currentTimeRef.current;
-        if (Math.abs(diff) > 0.008) {
-          currentTimeRef.current += diff * 0.16;
+        if (Math.abs(diff) > 0.006) {
+          currentTimeRef.current += diff * 0.2;
           const clamped = Math.max(0.01, Math.min(duration - 0.04, currentTimeRef.current));
           if (!video.seeking) {
             try {
@@ -136,9 +157,11 @@ export function ScrollVideoStory() {
       ctx.revert();
       if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
       video.removeEventListener('loadedmetadata', syncDuration);
+      video.removeEventListener('loadeddata', handleFrameReady);
+      video.removeEventListener('canplay', handleFrameReady);
       video.removeEventListener('durationchange', syncDuration);
     };
-  }, []);
+  }, [videoSrc]);
 
   return (
     <section
@@ -147,13 +170,24 @@ export function ScrollVideoStory() {
       className="relative h-[320dvh] w-full bg-[#08090B]"
     >
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#08090B]">
+        <img
+          src={HERO_MEDIA.filmPosterUrl}
+          alt=""
+          aria-hidden="true"
+          decoding="sync"
+          className="absolute inset-0 h-full w-full object-cover object-center select-none pointer-events-none"
+        />
+
         <video
           ref={videoRef}
-          src={HERO_MEDIA.filmVideoUrl}
+          src={videoSrc || undefined}
+          poster={HERO_MEDIA.filmPosterUrl}
           muted
           playsInline
           preload="auto"
-          className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
+          className={`absolute inset-0 h-full w-full object-cover object-center will-change-transform transition-opacity duration-300 ${
+            videoReady ? 'opacity-100' : 'opacity-0'
+          }`}
         />
 
         <div

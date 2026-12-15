@@ -81,5 +81,8 @@ export const COLLECTIONS = [
 export const HERO_MEDIA = {
   flagshipImage: heroTourbillon,
   heroVideoUrl: '/media/hero-assembly.mp4',
+  heroMobileVideoUrl: '/media/hero-assembly-mobile.mp4',
+  heroPosterUrl: '/media/hero-poster.jpg',
   filmVideoUrl: '/media/valencourt-film.mp4',
+  filmPosterUrl: '/media/story-poster.jpg',
 };

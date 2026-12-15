@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, ArrowDown } from 'lucide-react';
 import { HERO_MEDIA } from '../../data/collections';
 import { MagneticWrapper } from '../../components/ui/MagneticWrapper';
+import { loadCachedVideoBlobUrl } from '../../utils/videoPreloadCache';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,55 +22,32 @@ export function HeroSection() {
   const maxDurationRef = useRef(HERO_MAX_SECONDS);
   const rafRef = useRef(null);
 
+  const [videoSrc, setVideoSrc] = useState(null);
+  const [videoReady, setVideoReady] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
 
+  // Carga inmediata en RAM del video liviano adaptado a móvil/escritorio
   useEffect(() => {
-    const video = videoRef.current;
+    let active = true;
+    const isCompactViewport =
+      typeof window !== 'undefined' && window.innerWidth < 768;
+    const preferredUrl = isCompactViewport
+      ? HERO_MEDIA.heroMobileVideoUrl
+      : HERO_MEDIA.heroVideoUrl;
+
+    loadCachedVideoBlobUrl(preferredUrl).then((resolvedSrc) => {
+      if (active) setVideoSrc(resolvedSrc);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Vincular GSAP ScrollTrigger una sola vez sin recrearlo cuando el Blob termine de cargar
+  useEffect(() => {
     const track = trackRef.current;
-    if (!video || !track) return undefined;
-
-    video.muted = true;
-    video.pause();
-
-    const syncDuration = () => {
-      if (video.duration && !Number.isNaN(video.duration)) {
-        maxDurationRef.current = Math.min(HERO_MAX_SECONDS, video.duration);
-        if (video.currentTime === 0) {
-          try {
-            video.currentTime = 0.01;
-          } catch {
-            // Ignorar seek inicial antes de buffer listo
-          }
-        }
-      }
-    };
-
-    if (video.readyState >= 1) {
-      syncDuration();
-    }
-    video.addEventListener('loadedmetadata', syncDuration);
-    video.addEventListener('durationchange', syncDuration);
-
-    // Interpolación suave frame a frame hasta el segundo 6 mediante scroll
-    const renderLoop = () => {
-      const limit = maxDurationRef.current;
-      if (limit > 0 && video.readyState >= 1) {
-        const diff = targetTimeRef.current - currentTimeRef.current;
-        if (Math.abs(diff) > 0.008) {
-          currentTimeRef.current += diff * 0.16;
-          const clamped = Math.max(0.01, Math.min(limit, currentTimeRef.current));
-          if (!video.seeking) {
-            try {
-              video.currentTime = clamped;
-            } catch {
-              // Ignorar seek transitorio durante decodificación
-            }
-          }
-        }
-      }
-      rafRef.current = window.requestAnimationFrame(renderLoop);
-    };
-    rafRef.current = window.requestAnimationFrame(renderLoop);
+    if (!track) return undefined;
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
@@ -83,7 +61,8 @@ export function HeroSection() {
 
           // Mapeo del video de 0s a 6s a lo largo del 0% -> 88% del recorrido
           const videoProgress = Math.min(1, p / 0.88);
-          targetTimeRef.current = 0.01 + videoProgress * (maxDurationRef.current - 0.01);
+          targetTimeRef.current =
+            0.01 + videoProgress * (maxDurationRef.current - 0.04);
 
           // Fundido suave hacia la siguiente sección en el tramo final (86% -> 100%)
           const exitProgress = Math.max(0, Math.min(1, (p - 0.86) / 0.14));
@@ -105,11 +84,77 @@ export function HeroSection() {
     return () => {
       clearTimeout(refreshTimer);
       ctx.revert();
-      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
-      video.removeEventListener('loadedmetadata', syncDuration);
-      video.removeEventListener('durationchange', syncDuration);
     };
   }, []);
+
+  // Sincronización del elemento <video> y bucle rAF en cuanto el Blob en RAM está listo
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !videoSrc) return undefined;
+
+    video.muted = true;
+    video.pause();
+
+    const syncDuration = () => {
+      if (video.duration && !Number.isNaN(video.duration)) {
+        maxDurationRef.current = Math.min(HERO_MAX_SECONDS, video.duration);
+        const desired = Math.max(
+          0.01,
+          Math.min(maxDurationRef.current - 0.03, targetTimeRef.current)
+        );
+        currentTimeRef.current = desired;
+        try {
+          video.currentTime = desired;
+        } catch {
+          // Ignorar seek inicial antes de buffer listo
+        }
+      }
+    };
+
+    const handleFrameReady = () => {
+      syncDuration();
+      setVideoReady(true);
+    };
+
+    if (video.readyState >= 2) {
+      handleFrameReady();
+    } else if (video.readyState >= 1) {
+      syncDuration();
+    }
+
+    video.addEventListener('loadedmetadata', syncDuration);
+    video.addEventListener('loadeddata', handleFrameReady);
+    video.addEventListener('canplay', handleFrameReady);
+    video.addEventListener('durationchange', syncDuration);
+
+    const renderLoop = () => {
+      const limit = maxDurationRef.current;
+      if (limit > 0 && video.readyState >= 2) {
+        const diff = targetTimeRef.current - currentTimeRef.current;
+        if (Math.abs(diff) > 0.006) {
+          currentTimeRef.current += diff * 0.22;
+          const clamped = Math.max(0.01, Math.min(limit - 0.03, currentTimeRef.current));
+          if (!video.seeking) {
+            try {
+              video.currentTime = clamped;
+            } catch {
+              // Ignorar seek transitorio durante decodificación
+            }
+          }
+        }
+      }
+      rafRef.current = window.requestAnimationFrame(renderLoop);
+    };
+    rafRef.current = window.requestAnimationFrame(renderLoop);
+
+    return () => {
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+      video.removeEventListener('loadedmetadata', syncDuration);
+      video.removeEventListener('loadeddata', handleFrameReady);
+      video.removeEventListener('canplay', handleFrameReady);
+      video.removeEventListener('durationchange', syncDuration);
+    };
+  }, [videoSrc]);
 
   return (
     <section
@@ -119,17 +164,30 @@ export function HeroSection() {
     >
       {/* Escenario sticky a pantalla completa (0% -> 6s del video por scroll) */}
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#08090B]">
-        {/* Video de ensamblaje en fondo, controlado por scroll hasta el segundo 6 */}
+        {/* Frame 0 instantáneo (37 KB precargado) para 0ms de pantalla negra al abrir la web */}
+        <img
+          src={HERO_MEDIA.heroPosterUrl}
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          decoding="sync"
+          className="absolute inset-0 h-full w-full object-cover object-left md:object-center select-none pointer-events-none"
+        />
+
+        {/* Video de ensamblaje optimizado en RAM, controlado por scroll hasta el segundo 6 */}
         <video
           ref={videoRef}
-          src={HERO_MEDIA.heroVideoUrl}
+          src={videoSrc || undefined}
+          poster={HERO_MEDIA.heroPosterUrl}
           muted
           playsInline
           preload="auto"
-          className="absolute inset-0 h-full w-full object-cover object-left md:object-center will-change-transform"
+          className={`absolute inset-0 h-full w-full object-cover object-left md:object-center will-change-transform transition-opacity duration-300 ${
+            videoReady ? 'opacity-100' : 'opacity-0'
+          }`}
         />
 
-        {/* Sombreado editorial sutil hacia la derecha para máxima legibilidad sin tapar el reloj izquierdo */}
+        {/* Sombreado editorial sutil hacia la derecha */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#08090B]/15 via-[#08090B]/45 to-[#08090B]/92"
@@ -150,7 +208,7 @@ export function HeroSection() {
           className="pointer-events-none absolute inset-0 bg-[#08090B] opacity-0 will-change-opacity z-20"
         />
 
-        {/* Contenido principal con texto justificado al borde derecho */}
+        {/* Contenido principal */}
         <div
           ref={contentRef}
           className="relative z-10 h-full w-full px-6 sm:px-10 lg:px-12 xl:px-16 flex flex-col justify-between pt-28 sm:pt-32 pb-8 sm:pb-10 will-change-transform"
@@ -210,7 +268,7 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Franja inferior minimalista estilo referencia */}
+          {/* Franja inferior minimalista */}
           <div className="flex items-center justify-between gap-4 font-hero text-[11px] font-light text-[#92949A]">
             <div className="flex items-center gap-6 sm:gap-8">
               <a
