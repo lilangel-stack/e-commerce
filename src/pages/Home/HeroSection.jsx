@@ -159,7 +159,7 @@ export function HeroSection() {
   return (
     <section
       ref={trackRef}
-      aria-label="Portada Principal Maison Valencourt"
+      aria-label="Portada Principal Maison Auregan"
       className="relative h-[280dvh] w-full bg-[#08090B]"
     >
       {/* Escenario sticky a pantalla completa (0% -> 6s del video por scroll) */}
@@ -235,7 +235,7 @@ export function HeroSection() {
                 transition={{ duration: 0.85, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 className="mt-6 max-w-md lg:ml-auto font-hero text-xs sm:text-sm font-light text-[#B5B9C2] leading-[1.75] text-left lg:text-right"
               >
-                En Maison Valencourt no somos solo una tienda: somos el espacio donde el tiempo toma forma de elegancia y cada reloj marca el inicio de una nueva historia. Creamos piezas que no solo miden el tiempo, sino que representan estilo, carácter y excelencia.
+                En Maison Auregan no somos solo una tienda: somos el espacio donde el tiempo toma forma de elegancia y cada reloj marca el inicio de una nueva historia. Creamos piezas que no solo miden el tiempo, sino que representan estilo, carácter y excelencia.
               </motion.p>
 
               {/* Botón píldora blanco: izquierda en móvil, derecha en escritorio */}

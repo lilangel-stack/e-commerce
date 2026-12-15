@@ -13,7 +13,7 @@ export function Footer() {
           <div className="lg:col-span-4 space-y-5">
             <div>
               <span className="font-display text-2xl tracking-[0.3em] text-[#F5F3EF]">
-                VALENCOURT
+                AUREGAN
               </span>
               <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.34em] text-[#C8CDD6]">
                 Manufactura Relojera · Ginebra
@@ -101,7 +101,7 @@ export function Footer() {
         {/* Marca de agua monumental */}
         <div className="py-12 select-none pointer-events-none overflow-hidden text-center">
           <p className="font-display text-[13vw] lg:text-[11vw] leading-none tracking-[0.24em] text-[#F5F3EF]/[0.03] whitespace-nowrap">
-            VALENCOURT
+            AUREGAN
           </p>
         </div>
 

@@ -46,7 +46,7 @@ export function ProductDetailsPage() {
 
   useDocumentTitle(
     watch ? watch.name : 'Pieza No Encontrada',
-    watch ? watch.shortDescription : 'Maison Valencourt Alta Relojería'
+    watch ? watch.shortDescription : 'Maison Auregan Alta Relojería'
   );
 
   if (!watch) {

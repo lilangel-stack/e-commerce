@@ -78,7 +78,7 @@ export const useCartStore = create(
       },
     }),
     {
-      name: 'valencourt-luxury-cart-v1',
+      name: 'auregan-luxury-cart-v1',
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ items: state.items }),
     }

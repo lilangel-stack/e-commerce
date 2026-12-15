@@ -10,7 +10,7 @@ import { MaisonHeritageSection } from './MaisonHeritageSection';
 export function HomePage() {
   useDocumentTitle(
     'Alta Relojería y Relojes de Lujo',
-    'Descubre Maison Valencourt Genève. Alta relojería suiza independiente con piezas Tourbillon, Esqueleto, Cronógrafo, Automáticos y Ediciones Limitadas.'
+    'Descubre Maison Auregan Genève. Alta relojería suiza independiente con piezas Tourbillon, Esqueleto, Cronógrafo, Automáticos y Ediciones Limitadas.'
   );
 
   return (

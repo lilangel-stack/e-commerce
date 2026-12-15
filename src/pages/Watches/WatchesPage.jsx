@@ -44,7 +44,7 @@ export function WatchesPage() {
     activeCollectionMeta ? activeCollectionMeta.name : 'Relojes',
     activeCollectionMeta
       ? activeCollectionMeta.description
-      : 'Explora los relojes de lujo Maison Valencourt en las disciplinas Automáticos, Esqueleto, Tourbillon, Cronógrafo y Ediciones Limitadas.'
+      : 'Explora los relojes de lujo Maison Auregan en las disciplinas Automáticos, Esqueleto, Tourbillon, Cronógrafo y Ediciones Limitadas.'
   );
 
   const watches = useMemo(
@@ -91,7 +91,7 @@ export function WatchesPage() {
               <p className="mt-4 max-w-2xl text-sm sm:text-base font-light text-[#92949A] leading-relaxed">
                 {activeCollectionMeta
                   ? activeCollectionMeta.description
-                  : 'Cada reloj de Maison Valencourt se esculpe en pequeñas series anuales, se regula en cinco posiciones y se entrega con su certificado cronométrico de Ginebra.'}
+                  : 'Cada reloj de Maison Auregan se esculpe en pequeñas series anuales, se regula en cinco posiciones y se entrega con su certificado cronométrico de Ginebra.'}
               </p>
             </div>
 

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 export function useDocumentTitle(title, description) {
   useEffect(() => {
-    const baseTitle = 'VALENCOURT GENÈVE';
+    const baseTitle = 'AUREGAN GENÈVE';
     document.title = title ? `${title} — ${baseTitle}` : `${baseTitle} — Alta Relojería`;
 
     if (description) {

@@ -56,7 +56,7 @@ export const WATCHES = [
     shortDescription:
       'Tourbillon volante calado que une arquitectura en titanio grado 5 cepillado con cálidos biseles en oro 18k.',
     description:
-      'El Souverain Tourbillon X‑1 es la expresión más pura del lenguaje horológico contemporáneo de Maison Valencourt. Alojado en una caja octogonal escultórica de 41,5 mm en titanio grado 5 con biseles de oro sólido 18k, su Calibre VC-01 suspendido revela una jaula de tourbillon volante de 60 segundos a las seis en punto.',
+      'El Souverain Tourbillon X‑1 es la expresión más pura del lenguaje horológico contemporáneo de Maison Auregan. Alojado en una caja octogonal escultórica de 41,5 mm en titanio grado 5 con biseles de oro sólido 18k, su Calibre VC-01 suspendido revela una jaula de tourbillon volante de 60 segundos a las seis en punto.',
     storytelling: {
       inspiration:
         'Concebido como un puente arquitectónico entre la ingeniería alpina de precisión y el modernismo escultórico, el X‑1 elimina todo plano superfluo para que la luz atraviese libremente los puentes biselados y el cristal de zafiro.',

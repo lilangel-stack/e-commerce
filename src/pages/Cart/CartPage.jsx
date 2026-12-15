@@ -20,7 +20,7 @@ import { LuxuryButton } from '../../components/ui/LuxuryButton';
 export function CartPage() {
   useDocumentTitle(
     'Bolsa de Adquisición',
-    'Revisa tus piezas seleccionadas de Maison Valencourt Genève.'
+    'Revisa tus piezas seleccionadas de Maison Auregan Genève.'
   );
 
   const items = useCartStore((state) => state.items);

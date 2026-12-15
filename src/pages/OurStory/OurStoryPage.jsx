@@ -13,7 +13,7 @@ const MILESTONES = [
     year: '1894',
     title: 'El Primer Banco en Rue du Rhône',
     description:
-      'Henri Valencourt funda un taller independiente de cronómetros de observatorio dedicado a escapes ajustados a mano y pureza arquitectónica.',
+      'Henri Auregan funda un taller independiente de cronómetros de observatorio dedicado a escapes ajustados a mano y pureza arquitectónica.',
   },
   {
     year: '1958',
@@ -25,7 +25,7 @@ const MILESTONES = [
     year: '2009',
     title: 'Titanio Aeroespacial y Puentes Calados',
     description:
-      'Uniendo el biselado artesanal suizo con arquitectura CNC en titanio grado 5, Maison Valencourt presenta sus calibres esqueleto suspendidos.',
+      'Uniendo el biselado artesanal suizo con arquitectura CNC en titanio grado 5, Maison Auregan presenta sus calibres esqueleto suspendidos.',
   },
   {
     year: '2026',
@@ -38,7 +38,7 @@ const MILESTONES = [
 export function OurStoryPage() {
   useDocumentTitle(
     'Nuestra Historia',
-    'Dentro de Maison Valencourt Genève — 130 años de alta relojería suiza independiente, calibres acabados a mano y minimalismo escultórico.'
+    'Dentro de Maison Auregan Genève — 130 años de alta relojería suiza independiente, calibres acabados a mano y minimalismo escultórico.'
   );
 
   return (

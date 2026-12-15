@@ -102,7 +102,7 @@ export function ConciergeModal() {
             ) : (
               <>
                 <p className="mt-3 text-sm text-[#92949A] leading-relaxed">
-                  Solicita una presentación privada, registra la garantía de tu reloj Maison Valencourt o consulta disponibilidad de ediciones por asignación.
+                  Solicita una presentación privada, registra la garantía de tu reloj Maison Auregan o consulta disponibilidad de ediciones por asignación.
                 </p>
 
                 <form onSubmit={handleSubmit} className="mt-7 space-y-5">

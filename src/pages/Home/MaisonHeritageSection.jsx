@@ -49,7 +49,7 @@ export function MaisonHeritageSection() {
 
             <Reveal delay={0.1}>
               <p className="text-sm sm:text-base font-light text-[#92949A] leading-relaxed">
-                Bajo una sola lámpara cálida en Rue du Rhône, un único relojero ensambla, regula y firma cada calibre de Maison Valencourt desde el primer puente hasta el sellado final del zafiro. Sin líneas de montaje. Sin concesiones.
+                Bajo una sola lámpara cálida en Rue du Rhône, un único relojero ensambla, regula y firma cada calibre de Maison Auregan desde el primer puente hasta el sellado final del zafiro. Sin líneas de montaje. Sin concesiones.
               </p>
             </Reveal>
 

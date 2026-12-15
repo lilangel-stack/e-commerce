@@ -8,7 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const STORY_BEATS = [
   {
-    eyebrow: 'MAISON VALENCOURT · GINEBRA 1894',
+    eyebrow: 'MAISON AUREGAN · GINEBRA 1894',
     title: 'Nuestra Historia',
     subtitle: 'Desliza suavemente para recorrer más de un siglo de permanencia mecánica suiza.',
     range: [0, 0.32],

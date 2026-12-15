@@ -60,7 +60,7 @@ export function Navbar() {
           <Link
             to="/"
             className="group flex items-center gap-3.5 focus:outline-none"
-            aria-label="Inicio de Valencourt Genève"
+            aria-label="Inicio de Auregan Genève"
           >
             <span className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#C8CDD6]/40 bg-[#15171B]/60 transition-colors duration-500 group-hover:border-[#C8CDD6]">
               <svg
@@ -70,18 +70,24 @@ export function Navbar() {
                 aria-hidden="true"
               >
                 <path
-                  d="M6 8L16 25L26 8"
+                  d="M7 24L16 7L25 24"
                   stroke="currentColor"
-                  strokeWidth="1.4"
+                  strokeWidth="1.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                <circle cx="16" cy="11" r="1.5" fill="currentColor" />
+                <path
+                  d="M11 19H21"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                />
+                <circle cx="16" cy="14" r="1.2" fill="currentColor" />
               </svg>
             </span>
             <div className="flex flex-col">
               <span className="font-display text-lg sm:text-xl tracking-[0.28em] text-[#F5F3EF] leading-none">
-                VALENCOURT
+                AUREGAN
               </span>
               <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.34em] text-[#C8CDD6]/85 leading-none">
                 GENÈVE · 1894
