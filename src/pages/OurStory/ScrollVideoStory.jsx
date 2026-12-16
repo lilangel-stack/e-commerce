@@ -208,13 +208,13 @@ export function ScrollVideoStory() {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#08090B]/65 via-[#08090B]/15 to-[#08090B]"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/65 via-black/15 to-black"
         />
 
         <div
           ref={exitVeilRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[#08090B] opacity-0 will-change-opacity"
+          className="pointer-events-none absolute inset-0 bg-black opacity-0 will-change-opacity"
         />
 
         <div
