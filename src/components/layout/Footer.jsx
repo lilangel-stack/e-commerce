@@ -11,13 +11,20 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 pb-20">
           {/* Columna de Marca */}
           <div className="lg:col-span-4 space-y-5">
-            <div>
-              <span className="font-display text-2xl tracking-[0.3em] text-[#F5F3EF]">
-                AUREGAN
-              </span>
-              <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.34em] text-[#C8CDD6]">
-                Manufactura Relojera · Ginebra
-              </p>
+            <div className="flex items-center gap-3.5">
+              <img
+                src="/logo.png"
+                alt="Logo de Auregan Genève"
+                className="h-14 w-14 object-contain shrink-0"
+              />
+              <div>
+                <span className="font-display text-2xl tracking-[0.3em] text-[#F5F3EF]">
+                  AUREGAN
+                </span>
+                <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.34em] text-[#C8CDD6]">
+                  Manufactura Relojera · Ginebra
+                </p>
+              </div>
             </div>
             <p className="text-sm font-light text-[#92949A] leading-relaxed max-w-sm">
               Alta relojería suiza independiente creada en asignaciones anuales limitadas. Cada calibre es concebido, terminado a mano y regulado en nuestro atelier de Ginebra.
@@ -99,8 +106,8 @@ export function Footer() {
         </div>
 
         {/* Marca de agua monumental */}
-        <div className="py-12 select-none pointer-events-none overflow-hidden text-center">
-          <p className="font-display text-[13vw] lg:text-[11vw] leading-none tracking-[0.24em] text-[#F5F3EF]/[0.03] whitespace-nowrap">
+        <div className="py-12 select-none pointer-events-none flex justify-center overflow-hidden">
+          <p className="font-display text-[clamp(2.5rem,9.5vw,9.5rem)] leading-none tracking-[0.2em] pl-[0.2em] text-[#F5F3EF]/[0.04] whitespace-nowrap">
             AUREGAN
           </p>
         </div>

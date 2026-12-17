@@ -56,35 +56,17 @@ export function Navbar() {
         }`}
       >
         <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 flex items-center justify-between">
-          {/* Izquierda: Monograma y Marca */}
+          {/* Izquierda: Logo y Marca */}
           <Link
             to="/"
-            className="group flex items-center gap-3.5 focus:outline-none"
+            className="group flex items-center gap-3 focus:outline-none"
             aria-label="Inicio de Auregan Genève"
           >
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#C8CDD6]/40 bg-[#15171B]/60 transition-colors duration-500 group-hover:border-[#C8CDD6]">
-              <svg
-                viewBox="0 0 32 32"
-                className="h-4 w-4 text-[#C8CDD6]"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M7 24L16 7L25 24"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M11 19H21"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  strokeLinecap="round"
-                />
-                <circle cx="16" cy="14" r="1.2" fill="currentColor" />
-              </svg>
-            </span>
+            <img
+              src="/logo.png"
+              alt="Logo de Auregan Genève"
+              className="h-11 w-11 sm:h-12 sm:w-12 object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] transition-transform duration-500 group-hover:scale-105"
+            />
             <div className="flex flex-col">
               <span className="font-display text-lg sm:text-xl tracking-[0.28em] text-[#F5F3EF] leading-none">
                 AUREGAN
