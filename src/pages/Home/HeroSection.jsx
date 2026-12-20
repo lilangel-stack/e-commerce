@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, ArrowDown } from 'lucide-react';
+import { ArrowRight, Instagram } from 'lucide-react';
 import { HERO_MEDIA } from '../../data/collections';
 import { MagneticWrapper } from '../../components/ui/MagneticWrapper';
 import {
@@ -275,36 +275,34 @@ export function HeroSection() {
           </div>
 
           {/* Franja inferior minimalista */}
-          <div className="flex items-center justify-between gap-4 font-hero text-[11px] font-light text-[#92949A]">
-            <div className="flex items-center gap-6 sm:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-4 font-hero text-[11px] font-light text-[#92949A]">
+            <div className="flex items-center justify-center sm:justify-start gap-6 sm:gap-8 order-2 sm:order-1">
               <a
                 href="#featured-collection"
-                className="hover:text-[#F5F3EF] transition-colors"
+                className="inline-flex items-center gap-2 text-xs text-[#C8CDD6] hover:text-[#F5F3EF] transition-colors"
               >
-                Instagram
+                <Instagram className="h-4 w-4" strokeWidth={1.6} />
+                <span>Instagram</span>
               </a>
-              <a
-                href="#collections-showcase"
-                className="hover:text-[#F5F3EF] transition-colors"
-              >
-                Facebook
-              </a>
-              <Link
-                to="/our-story"
-                className="hover:text-[#F5F3EF] transition-colors"
-              >
-                YouTube
-              </Link>
             </div>
 
-            <div
-              className={`inline-flex items-center gap-2 transition-opacity duration-500 ${
-                hasScrolled ? 'opacity-35' : 'opacity-90'
-              }`}
+            <motion.div
+              animate={
+                hasScrolled
+                  ? { y: 0, opacity: 0.3 }
+                  : { y: [10, -10, 10], opacity: 0.95 }
+              }
+              transition={
+                hasScrolled
+                  ? { duration: 0.4, ease: 'easeOut' }
+                  : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
+              }
+              className="order-1 sm:order-2 justify-self-center text-center text-sm sm:text-base md:text-lg font-light tracking-[0.16em] uppercase text-[#E5E9F0] select-none"
             >
               <span>Desliza para ensamblar</span>
-              <ArrowDown className="h-3.5 w-3.5 text-[#C8CDD6]" strokeWidth={1.5} />
-            </div>
+            </motion.div>
+
+            <div className="hidden sm:block sm:order-3" aria-hidden="true" />
           </div>
         </div>
       </div>
