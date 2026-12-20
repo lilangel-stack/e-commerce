@@ -257,10 +257,6 @@ export function HeroSection() {
                     className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#F5F3EF] hover:bg-[#FFFFFF] text-[#08090B] font-hero text-xs sm:text-sm font-medium tracking-[0.02em] shadow-[0_14px_40px_-10px_rgba(245,243,239,0.35)] transition-all duration-300"
                   >
                     <span>Explorar Relojes</span>
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-                      strokeWidth={1.8}
-                    />
                   </Link>
                 </MagneticWrapper>
 
@@ -275,14 +271,14 @@ export function HeroSection() {
           </div>
 
           {/* Franja inferior minimalista */}
-          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-4 font-hero text-[11px] font-light text-[#92949A]">
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-3 font-hero text-[11px] font-light text-[#92949A]">
             <div className="flex items-center justify-center sm:justify-start gap-6 sm:gap-8 order-2 sm:order-1">
               <a
                 href="#featured-collection"
-                className="inline-flex items-center gap-2 text-xs text-[#C8CDD6] hover:text-[#F5F3EF] transition-colors"
+                aria-label="Instagram"
+                className="inline-flex items-center justify-center text-[#C8CDD6] hover:text-[#F5F3EF] transition-all duration-300 hover:scale-110"
               >
-                <Instagram className="h-4 w-4" strokeWidth={1.6} />
-                <span>Instagram</span>
+                <Instagram className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={1.6} />
               </a>
             </div>
 
@@ -290,14 +286,14 @@ export function HeroSection() {
               animate={
                 hasScrolled
                   ? { y: 0, opacity: 0.3 }
-                  : { y: [10, -10, 10], opacity: 0.95 }
+                  : { y: [6, -6, 6], opacity: 0.9 }
               }
               transition={
                 hasScrolled
                   ? { duration: 0.4, ease: 'easeOut' }
                   : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
               }
-              className="order-1 sm:order-2 justify-self-center text-center text-sm sm:text-base md:text-lg font-light tracking-[0.16em] uppercase text-[#E5E9F0] select-none"
+              className="order-1 sm:order-2 justify-self-center text-center text-xs sm:text-sm font-light tracking-[0.12em] text-[#E5E9F0] select-none"
             >
               <span>Desliza para ensamblar</span>
             </motion.div>
