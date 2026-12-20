@@ -1,16 +1,19 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Plus, Minus, Trash2, ShoppingBag, ShieldCheck, ArrowRight } from 'lucide-react';
+import { X, Plus, Minus, Trash2, ShoppingBag, ShieldCheck, ArrowRight, FileText } from 'lucide-react';
 import { useCartStore } from '../../store/useCartStore';
 import { useUIStore } from '../../store/useUIStore';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { formatPrice } from '../../services/watchService';
 import { LuxuryButton } from '../ui/LuxuryButton';
+import { InvoiceModal } from './InvoiceModal';
+import { generateInvoiceNumber, formatInvoiceDate } from '../../utils/invoiceGenerator';
 
 export function CartDrawer() {
   const isOpen = useUIStore((state) => state.isCartOpen);
   const closeCart = useUIStore((state) => state.closeCart);
+  const [proformaInvoice, setProformaInvoice] = useState(null);
 
   const items = useCartStore((state) => state.items);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
@@ -22,17 +25,34 @@ export function CartDrawer() {
     state.items.reduce((sum, item) => sum + item.quantity, 0)
   );
 
-  useLockBodyScroll(isOpen);
+  useLockBodyScroll(isOpen || Boolean(proformaInvoice));
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) closeCart();
+      if (e.key === 'Escape' && isOpen && !proformaInvoice) closeCart();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, closeCart]);
+  }, [isOpen, proformaInvoice, closeCart]);
+
+  const handleOpenProforma = () => {
+    setProformaInvoice({
+      invoiceNumber: generateInvoiceNumber('proforma'),
+      issuedAt: formatInvoiceDate(new Date()),
+      status: 'proforma',
+      items: [...items],
+      totalItems,
+      subtotal,
+      total: subtotal,
+      customerName: '',
+      customerEmail: '',
+      deliveryCity: '',
+      paymentMethod: 'Por seleccionar en el pago',
+    });
+  };
 
   return (
+    <>
     <AnimatePresence>
       {isOpen && (
         <>
@@ -217,17 +237,34 @@ export function CartDrawer() {
                   <span>Incluye Garantía Internacional de Ginebra de 10 Años y Certificado</span>
                 </div>
 
-                <Link to="/cart" onClick={closeCart} className="block">
-                  <LuxuryButton variant="primary" className="w-full rounded-full">
-                    <span>Revisar y Finalizar</span>
-                    <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
+                <div className="space-y-2.5">
+                  <Link to="/cart" onClick={closeCart} className="block">
+                    <LuxuryButton variant="primary" className="w-full rounded-full">
+                      <span>Ir a Pagar</span>
+                      <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
+                    </LuxuryButton>
+                  </Link>
+                  <LuxuryButton
+                    type="button"
+                    variant="outline"
+                    className="w-full rounded-full"
+                    onClick={handleOpenProforma}
+                  >
+                    <FileText className="h-4 w-4" strokeWidth={1.6} />
+                    <span>Generar Factura Proforma</span>
                   </LuxuryButton>
-                </Link>
+                </div>
               </div>
             )}
           </motion.aside>
         </>
       )}
     </AnimatePresence>
+    <InvoiceModal
+      isOpen={Boolean(proformaInvoice)}
+      onClose={() => setProformaInvoice(null)}
+      invoice={proformaInvoice}
+    />
+    </>
   );
 }

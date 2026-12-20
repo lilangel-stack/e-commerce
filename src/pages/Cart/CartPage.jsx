@@ -10,12 +10,23 @@ import {
   Lock,
   CheckCircle2,
   ArrowLeft,
+  FileText,
+  CreditCard,
 } from 'lucide-react';
 import { useCartStore } from '../../store/useCartStore';
 import { formatPrice } from '../../services/watchService';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { PageTransition } from '../../components/animations/PageTransition';
 import { LuxuryButton } from '../../components/ui/LuxuryButton';
+import { InvoiceDocument } from '../../components/cart/InvoiceDocument';
+import { InvoiceModal } from '../../components/cart/InvoiceModal';
+import { generateInvoiceNumber, formatInvoiceDate } from '../../utils/invoiceGenerator';
+
+const PAYMENT_METHODS = [
+  'Tarjeta de Crédito / Débito',
+  'Transferencia Bancaria Suiza',
+  'Pago en Boutique Ginebra',
+];
 
 export function CartPage() {
   useDocumentTitle(
@@ -34,20 +45,46 @@ export function CartPage() {
   const [collectorName, setCollectorName] = useState('');
   const [collectorEmail, setCollectorEmail] = useState('');
   const [deliveryCity, setDeliveryCity] = useState('');
-  const [confirmationRef, setConfirmationRef] = useState(null);
+  const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS[0]);
+  const [proformaInvoice, setProformaInvoice] = useState(null);
+  const [paidInvoice, setPaidInvoice] = useState(null);
+
+  const handleOpenProforma = () => {
+    setProformaInvoice({
+      invoiceNumber: generateInvoiceNumber('proforma'),
+      issuedAt: formatInvoiceDate(new Date()),
+      status: 'proforma',
+      items: [...items],
+      totalItems,
+      subtotal,
+      total: subtotal,
+      customerName: collectorName,
+      customerEmail: collectorEmail,
+      deliveryCity,
+      paymentMethod,
+    });
+  };
 
   const handleCheckout = (e) => {
     e.preventDefault();
     if (!collectorName.trim() || !collectorEmail.trim()) return;
-    const refNumber = `VC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-    setConfirmationRef({
-      refNumber,
-      name: collectorName,
-      email: collectorEmail,
+    const invoice = {
+      invoiceNumber: generateInvoiceNumber('official'),
+      issuedAt: formatInvoiceDate(new Date()),
+      status: 'paid',
+      items: [...items],
+      totalItems,
+      subtotal,
       total: subtotal,
-      count: totalItems,
-    });
+      customerName: collectorName.trim(),
+      customerEmail: collectorEmail.trim(),
+      deliveryCity: deliveryCity.trim() || 'Ginebra / Entrega Privada',
+      paymentMethod,
+    };
+    setPaidInvoice(invoice);
+    setProformaInvoice(null);
     clearCart();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -68,34 +105,39 @@ export function CartPage() {
             </h1>
           </div>
 
-          {confirmationRef ? (
+          {paidInvoice ? (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="max-w-2xl mx-auto p-10 sm:p-14 rounded-2xl bg-[#101216] text-center"
+              className="max-w-4xl mx-auto space-y-8"
             >
-              <CheckCircle2
-                className="mx-auto h-12 w-12 text-[#C8CDD6] mb-5"
-                strokeWidth={1.3}
-              />
-              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-[#C8CDD6]">
-                Asignación Confirmada · {confirmationRef.refNumber}
-              </p>
-              <h2 className="mt-3 font-display text-4xl font-light text-[#F5F3EF]">
-                Gracias, {confirmationRef.name}
-              </h2>
-              <p className="mt-4 text-sm font-light text-[#92949A] leading-relaxed">
-                Tu reserva de {confirmationRef.count}{' '}
-                {confirmationRef.count === 1 ? 'pieza' : 'piezas'} por un total de{' '}
-                <span className="text-[#F5F3EF] font-mono">
-                  {formatPrice(confirmationRef.total)}
-                </span>{' '}
-                ha sido registrada con nuestro concierge en Ginebra. Dossier enviado a{' '}
-                <span className="text-[#C8CDD6]">{confirmationRef.email}</span>.
-              </p>
-              <div className="mt-9">
+              <div className="p-8 sm:p-10 rounded-2xl bg-[#101216] border border-[#F5F3EF]/10 text-center">
+                <CheckCircle2
+                  className="mx-auto h-11 w-11 text-emerald-300 mb-4"
+                  strokeWidth={1.3}
+                />
+                <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-[#C8CDD6]">
+                  Pago Confirmado · {paidInvoice.invoiceNumber}
+                </p>
+                <h2 className="mt-3 font-display text-4xl font-light text-[#F5F3EF]">
+                  Gracias, {paidInvoice.customerName}
+                </h2>
+                <p className="mt-3 text-sm font-light text-[#92949A] leading-relaxed max-w-xl mx-auto">
+                  Tu adquisición de {paidInvoice.totalItems}{' '}
+                  {paidInvoice.totalItems === 1 ? 'pieza' : 'piezas'} por un total de{' '}
+                  <span className="text-[#F5F3EF] font-mono">
+                    {formatPrice(paidInvoice.total)}
+                  </span>{' '}
+                  ha sido registrada y tu factura oficial fue generada abajo. Copia enviada a{' '}
+                  <span className="text-[#C8CDD6]">{paidInvoice.customerEmail}</span>.
+                </p>
+              </div>
+
+              <InvoiceDocument invoice={paidInvoice} />
+
+              <div className="flex justify-center pt-2">
                 <Link to="/watches">
-                  <LuxuryButton variant="primary" className="rounded-full">
+                  <LuxuryButton variant="outline" className="rounded-full">
                     Volver a los Relojes
                   </LuxuryButton>
                 </Link>
@@ -316,16 +358,52 @@ export function CartPage() {
                       className="w-full rounded-xl bg-[#08090B] border border-[#F5F3EF]/12 px-4 py-3 text-sm text-[#F5F3EF] placeholder:text-[#92949A]/45 focus:border-[#C8CDD6] focus:outline-none"
                     />
                   </div>
+                  <div>
+                    <label
+                      htmlFor="payment-method"
+                      className="block font-mono text-[10px] uppercase tracking-[0.22em] text-[#92949A] mb-1.5"
+                    >
+                      Método de Pago
+                    </label>
+                    <div className="relative">
+                      <CreditCard className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#92949A]" strokeWidth={1.5} />
+                      <select
+                        id="payment-method"
+                        value={paymentMethod}
+                        onChange={(e) => setPaymentMethod(e.target.value)}
+                        className="w-full appearance-none rounded-xl bg-[#08090B] border border-[#F5F3EF]/12 pl-10 pr-4 py-3 text-sm text-[#F5F3EF] focus:border-[#C8CDD6] focus:outline-none"
+                      >
+                        {PAYMENT_METHODS.map((method) => (
+                          <option key={method} value={method} className="bg-[#08090B] text-[#F5F3EF]">
+                            {method}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
 
-                  <LuxuryButton
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    className="w-full mt-2 rounded-full"
-                  >
-                    <Lock className="h-3.5 w-3.5" strokeWidth={1.6} />
-                    <span>Confirmar Adquisición Privada</span>
-                  </LuxuryButton>
+                  <div className="space-y-2.5 pt-2">
+                    <LuxuryButton
+                      type="submit"
+                      variant="primary"
+                      size="lg"
+                      className="w-full rounded-full"
+                    >
+                      <Lock className="h-3.5 w-3.5" strokeWidth={1.6} />
+                      <span>Confirmar Pago y Generar Factura</span>
+                    </LuxuryButton>
+
+                    <LuxuryButton
+                      type="button"
+                      variant="outline"
+                      size="md"
+                      className="w-full rounded-full"
+                      onClick={handleOpenProforma}
+                    >
+                      <FileText className="h-3.5 w-3.5" strokeWidth={1.6} />
+                      <span>Ver Factura Proforma</span>
+                    </LuxuryButton>
+                  </div>
                 </form>
 
                 <div className="flex items-start gap-2.5 text-[11px] text-[#92949A]">
@@ -339,6 +417,12 @@ export function CartPage() {
           )}
         </div>
       </section>
+
+      <InvoiceModal
+        isOpen={Boolean(proformaInvoice)}
+        onClose={() => setProformaInvoice(null)}
+        invoice={proformaInvoice}
+      />
     </PageTransition>
   );
 }
